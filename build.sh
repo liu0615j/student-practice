@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Build 学生练习 v1.0 APK with local JDK + Android SDK only.
+# Build 学生练习 v1.1 APK with local JDK + Android SDK only.
 # Signing key lives outside this folder; password read from a private file.
 set -euo pipefail
 cd "$(dirname "$0")"
@@ -10,7 +10,7 @@ BT="$SDK/build-tools/34.0.0"
 ANDROID_JAR="$SDK/platforms/android-34/android.jar"
 KEYSTORE="${PRACTICE_KEYSTORE:-$HOME/workspace/student-practice-signing-private/practice-release.jks}"
 PASS_FILE="${PRACTICE_KEYSTORE_PASS_FILE:-$HOME/workspace/student-practice-signing-private/keystore-password.txt}"
-OUT="${PRACTICE_OUT:-$HOME/workspace/your_files/student-practice-v1.0.apk}"
+OUT="${PRACTICE_OUT:-$HOME/workspace/your_files/student-practice-v1.1.apk}"
 export PATH="$JDK/bin:$PATH"
 
 rm -rf build/classes build/dex build/apk
@@ -32,7 +32,7 @@ echo "== package =="
   -I "$ANDROID_JAR" --manifest AndroidManifest.xml build/apk/res.zip \
   -A assets \
   --min-sdk-version 24 --target-sdk-version 28 \
-  --version-code 1 --version-name 1.0
+  --version-code 2 --version-name 1.1
 cd build/dex && zip -q ../apk/unsigned.apk classes.dex && cd ../..
 
 echo "== align + sign =="
