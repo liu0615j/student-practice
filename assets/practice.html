@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>学生练习生成器 - 口算、字帖、拼音免费打印</title>
+<title>学生练习生成器 - 口算、字帖、拼音、英文免费打印</title>
 <meta name="description" content="免费生成小学生口算题、田字格字帖、拼音练习，一键排成 A4 打印。全部在浏览器本地生成，不用注册。">
 <style>
 *{box-sizing:border-box}
@@ -49,6 +49,18 @@ input[type=text]{width:100%;border:1px solid #d1d5db;border-radius:10px;padding:
 .pygrid{display:grid;grid-template-columns:repeat(6,1fr);gap:16px 14px;font-size:26px;text-align:center}
 .pygrid .py{border-bottom:1px solid #bbb;padding:8px 0 4px;font-family:Georgia,serif}
 .pygrid .py.trace{color:#c9c9c9}
+.wgrid{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;margin-top:14px}
+.wcard{border:1px solid #d1d5db;background:#fff;border-radius:12px;padding:14px 6px;text-align:center;cursor:pointer;font-family:inherit}
+.wcard:active{background:#dbeafe}
+.wcard .en{display:block;font-size:24px;font-weight:700}
+.wcard .zh{display:block;color:#555;font-size:14px;margin-top:4px}
+.wcard .spk{display:block;color:#2563eb;font-size:13px;margin-top:6px}
+.enrow{display:flex;align-items:baseline;gap:16px;border-bottom:1px solid #ddd;padding:13px 2px;font-size:22px}
+.enrow .w{font-weight:700;min-width:170px}
+.enrow .w.trace{color:#c9c9c9;font-weight:400}
+.enrow .z{color:#555;font-size:16px;min-width:70px}
+.enrow .line{flex:1;border-bottom:1px dashed #bbb;height:1em}
+@media(max-width:640px){.wgrid{grid-template-columns:repeat(3,1fr)}.wcard .en{font-size:20px}.enrow{font-size:18px}.enrow .w{min-width:120px}}
 footer{text-align:center;color:#777;font-size:14px;padding:10px 16px 28px}
 a{color:#2563eb}
 @media(max-width:640px){
@@ -70,7 +82,7 @@ a{color:#2563eb}
 <body>
 <header>
 <h1>✏️ 学生练习生成器</h1>
-<p>口算 · 字帖 · 拼音，点一下生成一整页 A4，直接打印。免费，不用注册。</p>
+<p>口算 · 字帖 · 拼音 · 英文，点一下生成一整页 A4，直接打印。免费，不用注册。</p>
 </header>
 <main>
 <div class="card">
@@ -78,6 +90,7 @@ a{color:#2563eb}
     <button class="on" data-p="math">口算练习</button>
     <button data-p="zi">字帖练习</button>
     <button data-p="py">拼音练习</button>
+    <button data-p="en">英文练习 🔊</button>
   </div>
 
   <div class="panel on" id="panel-math">
@@ -127,6 +140,23 @@ a{color:#2563eb}
       <button class="btn green" onclick="window.print()">🖨 打印</button>
     </div>
     <div class="tip">浅色的是描一描，空格里自己写一遍。</div>
+  </div>
+  <div class="panel" id="panel-en">
+    <div class="label">选内容，点哪个读哪个</div>
+    <div class="opts" id="enType">
+      <button data-v="abc" class="on">字母表</button>
+      <button data-v="animal">动物</button>
+      <button data-v="fruit">水果</button>
+      <button data-v="color">颜色</button>
+      <button data-v="num">数字</button>
+      <button data-v="say">日常句子</button>
+    </div>
+    <div class="wgrid" id="enCards"></div>
+    <div class="row">
+      <button class="btn green" onclick="window.print()">🖨 打印抄写页</button>
+      <label class="check"><input type="checkbox" id="enSlow"> 慢速朗读</label>
+    </div>
+    <div class="tip">点上面的卡片就出声跟读。下面的纸面是抄写页，浅色描一遍，空行自己写。</div>
   </div>
 </div>
 
@@ -230,8 +260,49 @@ function genPy(){
 }
 $('pyGen').addEventListener('click',genPy);
 
+
+/* ---------- 英文 ---------- */
+var EN={
+ abc:{title:'字母表',items:[['Aa','apple 苹果'],['Bb','banana 香蕉'],['Cc','cat 猫'],['Dd','dog 狗'],['Ee','egg 鸡蛋'],['Ff','fish 鱼'],['Gg','grape 葡萄'],['Hh','hat 帽子'],['Ii','ice 冰'],['Jj','juice 果汁'],['Kk','kite 风筝'],['Ll','lion 狮子'],['Mm','monkey 猴子'],['Nn','nose 鼻子'],['Oo','orange 橙子'],['Pp','pig 猪'],['Qq','queen 王后'],['Rr','rabbit 兔子'],['Ss','sun 太阳'],['Tt','tiger 老虎'],['Uu','umbrella 雨伞'],['Vv','violin 小提琴'],['Ww','water 水'],['Xx','box 盒子'],['Yy','yellow 黄色'],['Zz','zoo 动物园']]},
+ animal:{title:'动物',items:[['cat','猫'],['dog','狗'],['bird','鸟'],['fish','鱼'],['rabbit','兔子'],['pig','猪'],['duck','鸭子'],['cow','奶牛'],['horse','马'],['sheep','绵羊'],['chicken','鸡'],['frog','青蛙']]},
+ fruit:{title:'水果',items:[['apple','苹果'],['banana','香蕉'],['orange','橙子'],['pear','梨'],['grape','葡萄'],['peach','桃子'],['watermelon','西瓜'],['strawberry','草莓'],['mango','芒果'],['lemon','柠檬']]},
+ color:{title:'颜色',items:[['red','红色'],['blue','蓝色'],['green','绿色'],['yellow','黄色'],['black','黑色'],['white','白色'],['pink','粉色'],['purple','紫色'],['orange','橙色'],['brown','棕色']]},
+ num:{title:'数字',items:[['one','1'],['two','2'],['three','3'],['four','4'],['five','5'],['six','6'],['seven','7'],['eight','8'],['nine','9'],['ten','10'],['eleven','11'],['twelve','12'],['thirteen','13'],['fourteen','14'],['fifteen','15'],['sixteen','16'],['seventeen','17'],['eighteen','18'],['nineteen','19'],['twenty','20']]},
+ say:{title:'日常句子',items:[['Hello!','你好'],['Good morning.','早上好'],['Thank you.','谢谢你'],['How are you?','你好吗'],['I am fine.','我很好'],['What is your name?','你叫什么名字'],['My name is Tom.','我叫汤姆'],['Nice to meet you.','很高兴认识你'],['See you tomorrow.','明天见'],['Goodbye!','再见']]}
+};
+function speakEn(t){
+  var slow=$('enSlow').checked;
+  if(window.AndroidPrint&&AndroidPrint.speak){AndroidPrint.speak(t,slow?1:0);return}
+  if('speechSynthesis' in window){
+    speechSynthesis.cancel();
+    var u=new SpeechSynthesisUtterance(t);u.lang='en-US';u.rate=slow?0.6:0.85;
+    var vs=speechSynthesis.getVoices();
+    for(var i=0;i<vs.length;i++){if(vs[i].lang&&vs[i].lang.indexOf('en')===0){u.voice=vs[i];break}}
+    speechSynthesis.speak(u);
+  }
+}
+var getEnType=optGroup('enType',genEn);
+function genEn(){
+  var cat=EN[getEnType()];
+  var cards='';
+  cat.items.forEach(function(it){
+    var say=getEnType()==='abc'?it[0].charAt(0)+'. '+it[1].split(' ')[0]:it[0];
+    cards+='<button class="wcard" data-say="'+say.replace(/"/g,'')+'"><span class="en">'+it[0]+'</span><span class="zh">'+it[1]+'</span><span class="spk">🔊 点我读</span></button>';
+  });
+  $('enCards').innerHTML=cards;
+  $('enCards').querySelectorAll('.wcard').forEach(function(c){
+    c.addEventListener('click',function(){speakEn(c.dataset.say)});
+  });
+  var html='<div class="sheet"><h2>英文练习 · '+cat.title+'</h2>'+metaHtml();
+  cat.items.forEach(function(it){
+    html+='<div class="enrow"><span class="w">'+it[0]+'</span><span class="z">'+it[1]+'</span><span class="w trace">'+it[0]+'</span><span class="line"></span></div>';
+  });
+  html+='</div>';
+  $('sheets').innerHTML=html;
+}
+
 /* ---------- 标签切换 ---------- */
-var gens={math:genMath,zi:genZi,py:genPy};
+var gens={math:genMath,zi:genZi,py:genPy,en:genEn};
 document.querySelectorAll('.tabs button').forEach(function(b){
   b.addEventListener('click',function(){
     document.querySelectorAll('.tabs button').forEach(function(x){x.classList.remove('on')});
